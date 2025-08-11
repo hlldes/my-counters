@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animated Counters</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, 'Segoe UI', Roboto, 'Noto Kufi Arabic', sans-serif;
+      background-color: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    #counters {
+      display: flex;
+      gap: 48px;
+      align-items: center;
+      justify-content: center;
+    }
+    .counter {
+      text-align: center;
+      min-width: 140px;
+    }
+    .count {
+      font-size: 40px;
+      font-weight: 700;
+      color: #111;
+    }
+    .label {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div id="counters">
+    <div class="counter">
+      <div class="count" data-target="85">0</div>
+      <div class="label">Clients<br>عملاء</div>
+    </div>
+    <div class="counter">
+      <div class="count" data-target="134">0</div>
+      <div class="label">Projects<br>أعمال</div>
+    </div>
+  </div>
+
+  <script>
+    const counters = document.querySelectorAll('.count');
+
+    const animateCount = (el, target, duration = 1600) => {
+      const start = 0;
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const value = Math.floor(start + (target - start) * eased);
+        el.textContent = value;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target;
+        }
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    const io = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          counters.forEach(c => {
+            animateCount(c, parseInt(c.dataset.target, 10) || 0, 1600);
+          });
+          observer.disconnect();
+        }
+      });
+    }, { threshold: 0.4 });
+
+    io.observe(document.getElementById('counters'));
+  </script>
+</body>
+</html>
